@@ -6,6 +6,7 @@ import os
 
 # Creating a global variable
 selected_pdfs = []
+# root.title("PDF Selector")
 
 # Defining the select pdf function
 def select_pdfs():
@@ -17,17 +18,25 @@ def select_pdfs():
 
     if file_paths:
         selected_pdfs = list(file_paths)
+        status_label.config(text=f"{len(selected_pdfs)} PDF(s) selected!")
+        file_listbox.delete(0, tk.END)
+        
+        for pdf in selected_pdfs:
+            file_listbox.insert(tk.END, pdf)
 
     return selected_pdfs
 
+# Defining Process files
+def process_files():
+    print("Ready to process:", selected_pdfs)
+
+
 def pdf_merger(selected_pdfs, output):
 
-    merger = PdfWriter()
-    
-
     try:
-        pdfs = [pdf for pdf in selected_pdfs if pdf.lower() != 'done']
-        for pdf in pdfs:
+        merger = PdfWriter()
+        # pdfs = [pdf for pdf in selected_pdfs if pdf.lower() != 'done']
+        for pdf in selected_pdfs:
             merger.append(pdf)
 
         # Save result
@@ -37,19 +46,41 @@ def pdf_merger(selected_pdfs, output):
     except Exception as e:
         print("Error:", e)
 
-# print("Enter the pdf path when you enter all pdf paths enter done")
+root = tk.Tk()
+root.geometry("500x300")
+root.title('PDF selector')
 
-# path = str()
-# pdfs = []
-# while(path.lower() != "done"):
-#     path = input("Enter the path of pdf: ").strip()
-#     pdfs.append(path)
+# Creating a pdf selection button
+select_btn = tk.Button(
+    root,
+    text='Select pdf',
+    command=select_pdfs,
+    padx=10,
+    pady=5
+)
+select_btn.pack(pady=10)
 
-# pdf1 = input("Enter the path of the first pdf: ").strip()
-# pdf2 = input("Enter the path of the second pdf: ").strip()
+status_label = tk.Label(root, text="No file selected")
+status_label.pack()
+file_listbox = tk.Listbox(root, width=70, height=8)
+file_listbox.pack(pady=10, padx=10)
+
+# Creating a done button
+done_btn = tk.Button(
+    root,
+    text='Done / Process',
+    command=process_files,
+    bg="#4CAF50",
+    fg='white',
+    padx=10,
+    pady=5
+)
+done_btn.pack(pady=5)
 
 output = input("Enter the name of the output pdf: ").strip()
-select_pdfs()
 pdf_merger(selected_pdfs, output)
+
+# Starting the event loop
+root.mainloop()
 
 
